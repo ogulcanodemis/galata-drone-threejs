@@ -1,0 +1,13 @@
+node_modules/
+ekran/
+ekran-*.json
+ekran-*.err
+codex-*.txt
+varlik/
+referans/*.png
+referans/*.jpg
+referans/*.jpeg
+referans/*.avif
+galata-drone-tur*.mp4
+.DS_Store
+galata-drone.mp4
