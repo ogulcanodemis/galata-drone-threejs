@@ -26,15 +26,16 @@ Yol üstünde öğrenilenler:
 - Kamera yukarıdan bakarken sokak hayatı görünmüyor. Uçuşu sokağın içinden başlatmak gerekti.
 - Gerçek yeri bilmeden tarif yazmak işe yaramıyor. Meydan, sokak görüntüleri incelenip not çıkarıldıktan
   sonra düzeldi ([`referans/MEYDAN-GOZLEM.md`](referans/MEYDAN-GOZLEM.md)).
+- İnsanı kodla çizmek işe yaramadı. Hazır, iskeletli modeller gelince sokak canlandı.
 - Model kendi karesini göremiyor. Her turda kareyi alıp geri vermek şart; iki turda kod ilk karede
   shader hatasıyla açılmadı.
 
 ## Durum
 
-Fotoğraf gerçekliği iddiası yok: bu, tarayıcıda çalışan, elle modellenmiş tek bir varlık içermeyen bir
-sahne. Bilinen eksikler:
+Fotoğraf gerçekliği iddiası yok: bu, tarayıcıda çalışan bir sahne. Şehir, kule ve iç mekân tamamen kodla
+üretiliyor; hazır model olarak yalnız insanlar var (Microsoft Rocketbox). Bilinen eksikler:
 
-- İnsanlar kodla üretilmiş basit figürler.
+- Kule gövdesinin taş rengi gerçeğinden kırmızı.
 - Ağaçlar düşük ayrıntılı.
 - Bina yüksekliklerinin çoğu tahmin (OpenStreetMap'te 2.766 binanın 90'ında yükseklik var).
 - Kule iç mekânı tek katın fotoğraflarına göre tasarlandı.
@@ -77,6 +78,7 @@ node kontrol.mjs
 | `kitaplik/galata-kulesi/` | Kule: gövde, taş, iç mekân, balkon, malzemeler |
 | `veri/galata-osm.json` | Kule çevresindeki 900 m'nin bina izleri, sokakları ve kıyı çizgisi |
 | `doku/` | Doku atlasları ve onları üreten betikler |
+| `varlik/insan/` | 12 iskeletli insan modeli (GLB) ve kullanım notu |
 | `gorevler/` | Modele verilen görev dosyaları, sırasıyla |
 | `motor.js` | Saat, URL kipleri, fps ölçer |
 
@@ -87,6 +89,8 @@ node kontrol.mjs
   katkıcıları, ODbL.
 - `motor.js` ve çalışma düzeni: Avenox "threejs-motoru" şablonundan (MIT).
 - [three.js](https://threejs.org) (MIT).
+- İnsan modelleri ve animasyonları: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
+  (MIT, © Microsoft). FBX'ten GLB'ye çevrildi; ayrıntı `varlik/insan/OKU.md`.
 - `doku/` içindeki atlaslar Pexels'teki serbest lisanslı fotoğraflardan kesilen küçük yüzey parçalarından
   türetildi. Referans fotoğrafların kendisi bu depoda yok.
 - Tabelalardaki adlar uydurma; gerçek bir işletmeyi ya da markayı göstermez.

@@ -1,3 +1,4 @@
+import {insanKur} from './insan.js';
 import {ayrinti,cepheKabartisi} from './yuzey.js';
 import {ambiyansKur} from './ambiyans.js';
 import {aydinlatma,gurultu} from './sehir-zemin.js';
@@ -321,7 +322,7 @@ function soveKalibi() {
   }
 }
 
-export function sehirKur(sahne,rota,veri,takim,optik) {
+export function sehirKur(sahne,rota,veri,takim,optik,modeller,olculer) {
   kopruler(sahne,takim,optik);
   const kalip={
     cam:new THREE.BoxGeometry(),
@@ -421,7 +422,7 @@ export function sehirKur(sahne,rota,veri,takim,optik) {
   const dam=kiremit();
   sacMalzeme.vertexColors=true;
   mahalleKur(sahne,veri,kot,ana,rota,ekle,duvar,dam,sacMalzeme,kiremit(true),hayat,yayaHat);
-  const yayalar=hayat.bitir();
+  const yayalar=insanKur(sahne,rota,hayat.bitir(),aydinlik,modeller,olculer);
   const yuzey={
     cam:new THREE.MeshBasicMaterial({transparent:true,opacity:.21,depthWrite:false}),
     isik:new THREE.MeshBasicMaterial({color:new THREE.Color(1.65,1.44,1.24)}),
@@ -450,5 +451,5 @@ export function sehirKur(sahne,rota,veri,takim,optik) {
     size:2.24,sizeAttenuation:false,color:new THREE.Color(2.48,.94,.23)
   })));
   const yasam=yasamKur(sahne,takim,optik,trafik);
-  return t=>{saat.value=t*pi/16;yasam(t);yayalar(t);};
+  return (t,kamera)=>{saat.value=t*pi/16;yasam(t);yayalar(t,kamera);};
 }

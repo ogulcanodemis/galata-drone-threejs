@@ -1,3 +1,4 @@
+import {parseller} from './dolgu.js';
 import * as THREE from 'three';
 import {normalKod} from '../kitaplik/galata-kulesi/kaplama.js';
 import {ekranAO,isikSonu,isikSiniri} from '../kitaplik/galata-kulesi/sekme.js';
@@ -66,7 +67,8 @@ export function mahalleKur(sahne,veri,kot,ana,rota,ekle,duvar,kiremit,metal,tera
   const dolgu=[
     [[33.4,2],[42,2],[45,7],[40.1,6.1]],
     [[42,2],[51,2],[51.4,9.7],[45,7]],
-    [[51,2],[61,2],[62.2,3.9],[51.4,9.7]]
+    [[51,2],[61,2],[62.2,3.9],[51.4,9.7]],
+    ...parseller
   ].map(p=>({p:p.map(don)}));
   for(const [no,b] of [...veri.binalar,...dolgu].entries()){
     if(b.ad==='Galata Kulesi'||b.p.length<3) continue;
@@ -108,9 +110,12 @@ export function mahalleKur(sahne,veri,kot,ana,rota,ekle,duvar,kiremit,metal,tera
     const katBoy=2.92+.52*aksesuar(),aralik=2.12+.83*aksesuar();
     const meydan=mesafe(0,0)<33;
     let h=meydan||ev.koridor?katBoy*(5+ev.no%2):b.h||kat*katBoy;
-    for(const q of iz) if(!(ev.koridor&&q.x>16&&Math.abs(q.z)<6)&&!(meydan&&Math.hypot(q.x,q.z)<19)&&Math.hypot(q.x-x,q.z-z)<r+5 &&
-      (mesafe(q.x,q.z)<4.5||icinde(q.x,q.z,hat))) h=Math.min(h,q.y-taban-7);
-    if(h<3) continue;
+    if(ev.no>=veri.binalar.length+3){
+      const komsu=evler.filter(e=>e.no<veri.binalar.length&&e.h)
+        .sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,5);
+      if(komsu.length===5) h=komsu.map(e=>e.h).sort((a,b)=>a-b)[2]+katBoy*(ev.no%3-1)*.5;
+    }
+    ev.h=h;
     const y=taban+h,katlar=Math.max(1,Math.round(h/katBoy)),dy=h/katlar;
     const anaRenk=sec([0xb3afa8,0x939291,0xaaa6a1,0xa49b90,0xa4977c,0x977c73,0x656364,0xb5b0a7]);
     const cepheTip=ev.no===1861?5:ev.no===1860?2:ev.no===1559?6:

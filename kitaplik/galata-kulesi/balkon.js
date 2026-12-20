@@ -2,49 +2,6 @@ import * as THREE from 'three';
 import {kutup,yerel,pi,tur} from './atolye.js';
 import {tohumlu} from '../../motor.js';
 
-// Giriş penceresi önde ve bir alt katta, çıkış kapısı arkada.
-// Ayaklar döşemeye, dirsek ve kamera elleri küpeşteye göre yerleştirilir.
-export function ziyaretciler(w,o) {
-  const konum=[-.98,-.715,-.646,-.38,-.236,-.174,.042,.228,.292];
-  const rast=tohumlu(8841);
-  const palet=[[.06,.057,.05],[.127,.048,.029],[.045,.054,.069],[.085,.077,.061]];
-  for(const [i,a] of konum.entries()){
-    const H=1.56+.31*rast(),yon=a+[.5,-.88,.44,1.1,-.14,.52,-.49,.41,-1.06][i];
-    const poz=i===2||i===6, egim=i%3===0?.09:.023;
-    const taban=kutup(a,8.57+(i%2)*.167,o.kat+.019);
-    const f=(x,y,z=0)=>yerel(yon,z+egim*y,y*H,x).add(taban);
-    const renk=palet[i%4],koyu=[.027,.025,.021],ten=[.26,.14,.087];
-    const kol=(p,q,r,k)=>w.cubuk('kumas',p,q,r,k,10);
-    for(const s of [-1,1]){
-      const bilek=f(s*.099,.05,s*.054);
-      const diz=f(s*.093,.278,.031+s*.045);
-      kol(bilek,diz,.07,koyu);
-      kol(diz,f(s*.086,.5),.088,koyu);
-      kol(f(s*.099,.027,s*.054-.036),f(s*.099,.027,s*.054+.144),.051,koyu);
-      const omuz=f(s*.181,.79);
-      const dirsek=f(s*.216,poz?.69:.617,poz?.176:.065);
-      const el=f(s*(poz?.06:.189),poz?.918:.496,poz?.29:.15);
-      kol(omuz,dirsek,.075,renk);kol(dirsek,el,.06,renk);
-      w.kure('kumas',dirsek,.072,renk);
-      w.kure('kumas',el,.046,ten,.064);
-    }
-    const kesit=[[i%3===1?.34:.446,.197,.14],[.61,.17,.126],[.757,.218,.145],[.802,.204,.125],[.85,.086,.081]];
-    for(let l=1;l<kesit.length;l++){
-      const v=(b,j)=>f(Math.cos(b)*kesit[j][1],kesit[j][0],Math.sin(b)*kesit[j][2]);
-      for(let j=0;j<14;j++){
-        const b=j*tur/14,c=(j+1)*tur/14;
-        w.yuz('kumas',v(b,l-1),v(c,l-1),v(c,l),v(b,l),renk);
-      }
-    }
-    kol(f(0,.82),f(0,.91,.022),.069,ten);
-    w.kure('kumas',f(0,.925,.04),.104,ten,.131);
-    w.kure('kumas',f(0,.958,.013),.114,koyu,.105);
-    if(i%3===1) w.kure('kumas',f(0,.88,-.049),.112,koyu,.155);
-    if(poz) w.kutu('demir',f(0,.925,.304),.143,.083,.024,yon);
-    if(i%4===3) w.kure('kumas',f(0,.688,-.146),.161,koyu,.202);
-  }
-}
-
 export function sacak(w,y){
   const rast=tohumlu(318);
   // Dışbükey konsollar, pahı kırık kapak ve derin gölgeli damlalık.
@@ -107,16 +64,6 @@ export function ferforje(w,y,r) {
 export function balkonYuzeyi(kule){
   kule.traverse(n=>{
     if(!n.isMesh) return;
-    if(n.name==='kumas'){
-      n.material=new THREE.MeshStandardMaterial({vertexColors:true,color:0x666973,
-        side:THREE.DoubleSide,roughness:.96});
-      n.material.onBeforeCompile=s=>{
-        s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
-          outgoingLight=outgoingLight/(1.+outgoingLight*9.)+diffuseColor.rgb*.14;
-          #include <opaque_fragment>
-`);
-      };
-    }
     if(n.name!=='kesme') return;
     if(n.material.userData.babaEkli) return;
     n.material.userData.babaEkli=true;

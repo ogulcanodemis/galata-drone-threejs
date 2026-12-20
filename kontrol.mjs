@@ -22,7 +22,12 @@ const {vapurKur}=await import('./src/vapur.js');
 const sahne=new THREE.Scene(), kule=kur(), o=kule.olculer, rota=rotaKur(o);
 sahne.add(kule);
 balkonYuzeyi(kule);
-const sehir=sehirKur(sahne,rota,osm);
+// GLB iskelet ve kliplerini gerçek dosyalardan oku. JPEG çözümü WebGL testine ait.
+globalThis.self=globalThis;
+globalThis.createImageBitmap=async()=>({width:1024,height:1024,close(){}});
+const {insanYukle}=await import('./src/insan.js');
+const modeller=await insanYukle(url=>Uint8Array.from(osmOku(url)).buffer);
+const sehir=sehirKur(sahne,rota,osm,undefined,undefined,modeller,o);
 const ufuk=ufukKur(sahne),vapur=vapurKur(sahne);
 const renderer={getPixelRatio:()=>1,shadowMap:{}};
 isikKur(sahne,renderer,o,false);
@@ -99,8 +104,6 @@ for(const t of [0,2.775,5.55]){
 }
 const yol=sahne.children.find(n=>n.isMesh&&n.material.uniforms?.havuz&&n.material.vertexColors&&!n.geometry.attributes.bilgi);
 assert.ok(yol);
-const sakin=sahne.getObjectByName('Yokuş sakinleri'),m=new THREE.Matrix4();
-const yayalar=sahne.getObjectByName('Yayalar');
 for(let i=0;i<=555;i++){
   const t=i/100,p=rota.konum(t);
   const hiz=rota.konum(t+e).distanceTo(rota.konum(t-e))/(2*e);
@@ -122,17 +125,20 @@ for(let i=0;i<=555;i++){
     assert.ok(yer&&yer.distance>=2.2&&yer.distance<=3,'Yol kotu '+t);
   }
 }
+const grup=sahne.getObjectByName('Ziyaretçiler'),yakin=grup.userData.yakin;
+console.log('Yakın',yakin,'uzak',grup.children.length-yakin);
+assert.ok(yakin>=60&&yakin<=90&&grup.children.length-yakin<=40);
+let aciklik=Infinity;
 for(let i=0;i<=3200;i++){
-  if(i>625&&i<3020) continue;
   const t=i/100,p=rota.konum(t);
-  sehir(t);
-  for(const grup of [sakin,yayalar]) for(let j=0;j<grup.count;j++){
-    grup.getMatrixAt(j,m);
-    const merkez=V().setFromMatrixPosition(m);
-    const r=grup===sakin?.5*m.getMaxScaleOnAxis():1.91;
-    assert.ok(merkez.distanceTo(p)>r+.6,'Yaya açıklığı '+t);
+  sehir(t,{position:V(500,500,500)});
+  for(const {position:q,scale} of grup.children){
+    const d=Math.hypot(p.x-q.x,p.z-q.z,Math.max(0,q.y-p.y,p.y-q.y-1.9*scale.y));
+    aciklik=Math.min(aciklik,d);
+    assert.ok(d>=.8,'Yaya açıklığı '+t+' '+q.toArray());
   }
 }
+console.log('Yaya açıklığı',aciklik);
 sehir(0);
 // 16:9 merdiven kadrajında kaidenin çeliğiyle basamağı karıştırma.
 durum(18);

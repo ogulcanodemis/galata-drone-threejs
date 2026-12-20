@@ -123,3 +123,5 @@ Tur 5’te `?debug=1&t=8` ve `?debug=1&kalite=film&t=8` aynı hesabı son görü
 Dış varlık, kurulum veya ağ isteği eklenmedi. Kullanıcının sağladığı Pexels, iStock ve Google Haritalar referansları yalnızca karşılaştırma için kullanıldı. İç mekân ve şehir maketi fotoğraflardan yaklaşık ölçülerle tasarlandı. Ses üretilmedi ve dinlenmedi. WebGL shader derlemesi, piksel düzeyinde tekrar üretilebilirlik, hareket, tam ekran flaş, cam sıralaması ve görsel benzerlik tarayıcıda doğrulanmadı.
 
 Bina izleri © OpenStreetMap katkıcıları, ODbL
+
+İnsan modelleri: Microsoft Rocketbox, MIT

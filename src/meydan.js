@@ -103,11 +103,17 @@ export function meydanKur(ekle,aydinlik,hale,kisi,levha){
     const a=.81-j*.09;
     kisi(11.9*Math.sin(a),11.9*Math.cos(a),yer,a+pi/2);
   }
-  for(const [x,z] of [[12,-2],[5,-11],[-8,-10],[-12,2],[15,6],[-11,11],[6,12],[2,-19]]){
-    for(let i=-1;i<=1;i++){
-      const u=x+i*.89,v=z+r()*.83;
-      kisi(u,v,yer,Math.atan2(-u,-v),false,0,i===0);
+  for(const d of [-1,1]) kisi(...araba.nokta(0,d),yer,2.31+(d>0?pi:0));
+  for(const u of [-1.25,0,1.25]) kisi(...grup(-12.7,-5.7,-1.98).nokta(u,-1.36),yer,-1.98);
+  for(const [x,z,n] of [[12,-2,3],[5,-11,2],[-8,-10,3],[-12,2,2],[14,6,3],[-12,9,2],[6,14,3]]){
+    for(let i=0;i<n;i++){
+      const a=i*2*pi/n+.45;
+      kisi(x+.72*Math.sin(a),z+.72*Math.cos(a),yer,a+pi,'gestic_talk_relaxed_01');
     }
+  }
+  for(const [x,z] of [[18,3],[14,1],[10,1.8],[9,-5],[3,-14],[-2,-12],[-9,-6],
+    [-13,-1],[-11,5],[-7,10],[-4,11],[0,13],[13,10],[16,-3],[19,-2]]){
+    kisi(x,z,yer,Math.atan2(-x,-z),r()<.5?'cell_phone_textmessage':'idle_look_around_01');
   }
   for(let j=0;j<21;j++){
     const p=grup(8+r()*5,-5+r()*3,r()*6.28);

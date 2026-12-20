@@ -1,3 +1,4 @@
+import {insanYukle} from './insan.js';
 import {balkonYuzeyi} from '../kitaplik/galata-kulesi/balkon.js';
 import * as THREE from 'three';
 import {motorKur,kip,Q} from '../motor.js';
@@ -38,7 +39,7 @@ if(!kip.masa) {
   if(!yol) {
     const yanit=await fetch(new URL('../veri/galata-osm.json',import.meta.url));
     if(!yanit.ok) throw new Error('Galata OSM yüklenemedi '+yanit.status);
-    sehir=sehirKur(sahne,rota,await yanit.json(),takim,optik);
+    sehir=sehirKur(sahne,rota,await yanit.json(),takim,optik,await insanYukle(),o);
     ufuk=ufukKur(sahne,optik);
     vapur=vapurKur(sahne,takim,optik);
   } else sahne.background=new THREE.Color(0x252431);
@@ -66,7 +67,7 @@ function guncelle(T) {
     kamera.lookAt(kam[3],kam[4],kam[5]);
     kamera.fov=48;kamera.updateProjectionMatrix();kamera.updateMatrixWorld();
   }
-  sehir?.(t);
+  sehir?.(t,kamera);
   ufuk?.(t,kamera);
   vapur?.(t);
   zincir?.guncelle(t);

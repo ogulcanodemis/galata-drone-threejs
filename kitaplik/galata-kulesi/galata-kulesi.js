@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {atolye, V, kutup, yerel, pi, tur} from './atolye.js';
 import {malzemeKur} from './malzeme.js';
 import {dose} from './ic.js';
-import {ziyaretciler,sacak,ferforje} from './balkon.js';
+import {sacak,ferforje} from './balkon.js';
 import {govdeKur,siralar,nisKosesi} from './tas.js';
 
 function plan() {
@@ -266,7 +266,6 @@ export function kur(secenekler={}) {
   cephe(w,o.pencere,o.kat-.36,0);
   cephe(w,o.kapi,o.tavan,o.kat);
   balkonKur(w,o);
-  if(!secenekler.masa) ziyaretciler(w,o);
   dose(w,o);
   w.bitir();
   const cati=new THREE.Group();

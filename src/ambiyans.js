@@ -31,10 +31,10 @@ function yazilar(){
 
 export function ambiyansKur(sahne,ekle,aydinlik,kot){
   const r=tohumlu(10001),sec=a=>a[Math.floor(r()*a.length)];
-  const pos=[],uv=[],haleler=[],insanlar=[],teller=[];
+  const pos=[],uv=[],haleler=[],uzak=[],koltuklar=[],teller=[];
   const hale=(x,y,z)=>haleler.push(x,y,z);
   const isik=(x,y,z,w,h,d,k=0xffc285,a=0)=>ekle('isik',x,y,z,w,h,d,k,a);
-  const yokus=yokusKur(sahne,kot,ekle,aydinlik,hale,teller);
+  yokusKur(sahne,ekle,aydinlik,hale,teller);
   function levha(nokta,u,y,d,w,h,i,dik=false,ters=false){
     const p=(s,t)=>{
       const [x,z]=nokta(u+(dik?0:s*w),d+(dik?s*w:0));
@@ -135,7 +135,7 @@ export function ambiyansKur(sahne,ekle,aydinlik,kot){
       const [a,b]=nokta(t,1.53),y=kot(a,b)-taban+(Math.hypot(a,b)<22.5?.35:.17);
       if(sokakta&&t<L-1.5){
         const [x,z]=nokta(t-.66,1.53);
-        yokus.kisi(x,z,y+taban,ang+Math.PI/2,true);
+        koltuklar.push([x,z,y+taban,ang+Math.PI/2]);
       }
       parca(t,y+.38,1.53,.09,.76,.09,metal);
       parca(t,y+.78,1.53,.76,.07,.73,0xb58e68);
@@ -167,11 +167,9 @@ export function ambiyansKur(sahne,ekle,aydinlik,kot){
         if(j%2===0) hale(x,h-.1,z);
       }
     }
-    if(r()<.19&&insanlar.length<420){
-      const d=dar?(r()-.5)*1.67:(r()<.5?-1:1)*(radius+.73);
-      const [x,z]=yer(d,0);
-      insanlar.push({x,z,a,c,s,b:6.283*r(),boy:.88+.2*r(),adim:l>7&&r()<.61?Math.min(2,l*.21):0,
-        h:dar?.14:.32,egim:(kot(x+s,z+c)-kot(x-s,z-c))*.5,y:kot(x,z)});
+    if(mesafe>35&&mesafe<135&&l>5){
+      const [x,z]=yer(dar?0:radius+.63,0);
+      uzak.push([x,z,kot(x,z)+(dar?.14:radius>4?.37:.32),a]);
     }
     if(!dar&&r()<.037){
       const [x,z]=yer(radius-.48,0);
@@ -236,36 +234,10 @@ export function ambiyansKur(sahne,ekle,aydinlik,kot){
         }
 `
     })));
-    const model=new T.BufferGeometry(),p=[],renk=[];
-    function kutu(x,y,w,h,d,k){
-      const geo=new T.BoxGeometry(w,h,d).translate(x,y,0).toNonIndexed();
-      p.push(...geo.attributes.position.array);
-      for(let j=0;j<geo.attributes.position.count;j++) renk.push(k,k,k);
-    }
-    kutu(0,1.1,.43,.71,.28,.63);kutu(0,1.61,.226,.28,.225,1.24);
-    for(const s of [-1,1]){
-      kutu(s*.11,.39,.16,.78,.19,.22);kutu(s*.257,1.07,.098,.57,.155,.43);
-    }
-    model.setAttribute('position',new T.Float32BufferAttribute(p,3));
-    model.setAttribute('color',new T.Float32BufferAttribute(renk,3));
-    const yayalar=new T.InstancedMesh(model,new T.MeshBasicMaterial({vertexColors:true}),insanlar.length);
-    yayalar.name='Yayalar';yayalar.frustumCulled=false;yayalar.userData.hareketli=true;
-    insanlar.forEach((q,j)=>yayalar.setColorAt(j,new T.Color(sec([0x554743,0x646878,0x97654a,0x454347,0x877d68]))));
-    sahne.add(yayalar);
-    const o=new T.Object3D();
-    function ilerle(t){
-      insanlar.forEach(({x,z,a,c,s,b,boy,adim,h,y,egim},j)=>{
-        const f=t*Math.PI/8+b,d=adim*Math.sin(f);
-        o.position.set(x+s*d,y+h+egim*d+(adim?.022*Math.sin(f*24):0),z+c*d);
-        o.rotation.y=a+(adim?Math.atan2(.085,Math.cos(f)):b);
-        o.scale.setScalar(boy);o.updateMatrix();yayalar.setMatrixAt(j,o.matrix);
-      });
-      yayalar.instanceMatrix.needsUpdate=true;
-    }
-    const yuru=yokus.bitir();
-    ilerle(0);return t=>{ilerle(t);yuru(t);};
+    return {uzak,koltuklar,meydan};
   }
-  meydanKur(ekle,aydinlik,hale,yokus.kisi,levha);
+  const meydan=[];
+  meydanKur(ekle,aydinlik,hale,(...q)=>meydan.push(q),levha);
   rihtim();
   return {dukkan,sokak,hale,bitir};
 }
